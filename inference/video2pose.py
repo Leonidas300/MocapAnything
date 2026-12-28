@@ -10,7 +10,7 @@ from utils.common import *
 from utils.finder import find_all_valid_image_sequences, get_image_seq_relpath, resolve_npz_info
 from utils.visualization import plot_pose_compare_from_npy
 from utils.config_utils import load_yaml_config, instantiate_from_config
-from preprocess.briarmbg import BriaRMBG
+from preprocess.birefnet import BiRefNetMatting
 from TripoSG.triposg.pipelines.pipeline_triposg import TripoSGPipeline
 
 
@@ -164,7 +164,7 @@ def video2pose(cfg):
     logger.info(f"Using device: {device}")
 
     # === Build preprocessing models ===
-    rmbg_net = BriaRMBG.from_pretrained(
+    rmbg_net = BiRefNetMatting.from_pretrained(
         cfg["weights"]["rmbg_weights_dir"]
     ).to(device).eval()
 

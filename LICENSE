@@ -23,11 +23,7 @@ SOFTWARE.
 
 --- THIRD-PARTY NOTICES ---
 
-preprocess/briarmbg.py is a copy of the RMBG-1.4 network definition from
-briaai/RMBG-1.4 (https://huggingface.co/briaai/RMBG-1.4). Copyright belongs to
-BRIA AI and it is licensed under BRIA's own terms, NOT the MIT licence above.
-
-RMBG-1.4 weights, facebook/dinov2-large and facebook/sam2.1-hiera-* are
+ZhengPeng7/BiRefNet (code and weights, MIT), facebook/dinov2-large and facebook/sam2.1-hiera-* are
 downloaded at runtime from their own repositories under their own licences and
 are not redistributed by this project.
 

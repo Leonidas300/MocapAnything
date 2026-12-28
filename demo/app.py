@@ -59,7 +59,7 @@ except ImportError:
 from utils.config_utils import load_yaml_config, instantiate_from_config
 from inference.video2pose2rot import DinoPipe, video_to_frames, inference
 from utils.glb_export import export_skinned_glb
-from preprocess.briarmbg import BriaRMBG
+from preprocess.birefnet import BiRefNetMatting
 import sam_utils as su      # SAM2 subject isolation (transformers)
 import dance_utils as du    # ffmpeg audio/video helpers (imageio-ffmpeg)
 try:
@@ -131,7 +131,7 @@ def _ensure_ref_bvh(base, ref_seq):
 # ---- models on CPU (ZeroGPU: no CUDA at import; local: moved to cuda on first run) ----
 print("[app] loading models on CPU …")
 _cfg0 = load_yaml_config(BASE_CONFIG)
-_rmbg = BriaRMBG.from_pretrained(_cfg0["weights"]["rmbg_weights_dir"]).eval()
+_rmbg = BiRefNetMatting.from_pretrained(_cfg0["weights"]["rmbg_weights_dir"]).eval()
 _pipe = DinoPipe(torch.device("cpu"))
 _model = instantiate_from_config(_cfg0["model"]).float().eval()
 _ck = torch.load(_ckpt, map_location="cpu")
@@ -140,7 +140,7 @@ _sd = next((_ck[k] for k in ("model_state", "model", "model_state_dict", "state_
 _model.load_state_dict({(k[7:] if k.startswith("module.") else k): v for k, v in _sd.items()})
 try:
     print("[app] preloading SAM2 (transformers) on CPU …")
-    print("[app] SAM2 ready" if su.preload() is None else "[app] SAM2 unavailable → RMBG fallback")
+    print("[app] SAM2 ready" if su.preload() is None else "[app] SAM2 unavailable → BiRefNet fallback")
 except Exception as _se:
     print(f"[app] SAM2 preload skipped: {_se}")
 print("[app] models ready")
@@ -272,21 +272,18 @@ print("[app] samples: " + " ".join(f"{k}={len(v['videos'])}" for k, v in EXSET.i
 
 # ---------- SAM subject isolation (uploads) ----------
 def _fg_prior(img_path):
-    """RMBG 前景 bool mask,作为 SAM 候选排序的语义先验(主体排最前)。失败返回 None。
-    预处理与 preprocess/image_process.load_image 的 RMBG 分支一致。"""
+    """BiRefNet 前景 bool mask,作为 SAM 候选排序的语义先验(主体排最前)。失败返回 None。
+    预处理与 preprocess/image_process.load_image 的 BiRefNet 分支一致。"""
     try:
         import cv2
         import numpy as np
-        import torchvision.transforms.functional as TF
         img = cv2.cvtColor(cv2.imread(img_path), cv2.COLOR_BGR2RGB)
         H, W = img.shape[:2]
         dev = next(_rmbg.parameters()).device
         t = torch.from_numpy(img).to(dev).float().permute(2, 0, 1) / 255.0
         t1k = torch.nn.functional.interpolate(t.unsqueeze(0), size=(1024, 1024),
                                               mode="bilinear", antialias=True)[0]
-        inp = TF.normalize(t1k, [0.5, 0.5, 0.5], [1.0, 1.0, 1.0]).unsqueeze(0)
-        with torch.no_grad():
-            r = _rmbg(inp)[0][0]
+        r = _rmbg(t1k.unsqueeze(0))
         m = torch.nn.functional.interpolate(r, size=(H, W), mode="bilinear")[0, 0]
         m = (m - m.min()) / (m.max() - m.min() + 1e-8)
         return (m > 0.5).cpu().numpy()
@@ -301,7 +298,7 @@ def segment_upload(video_path):
         return None, gr.update(value=[], visible=False), "Upload a video, then pick the subject to track."
     if not su.available():
         return ({"video": video_path, "segs": None}, gr.update(value=[], visible=False),
-                "SAM2 unavailable — RMBG will auto-matte on Run.")
+                "SAM2 unavailable — BiRefNet will auto-matte on Run.")
     _to_cuda()
     stamp = str(int(time.time() * 1000))[-9:]
     work = os.path.join(OUT, "seg" + stamp)
@@ -324,7 +321,7 @@ def segment_upload(video_path):
     if prevs:
         return (ctx, gr.update(value=prevs, visible=True),
                 f"✅ SAM found **{len(prevs)}** subjects — click the one to track, then Run.")
-    return ctx, gr.update(value=[], visible=False), "SAM found no subject — RMBG will auto-matte on Run."
+    return ctx, gr.update(value=[], visible=False), "SAM found no subject — BiRefNet will auto-matte on Run."
 
 
 def pick_subject(evt: gr.SelectData):
@@ -504,7 +501,7 @@ def _dance_segment_impl(video_path, max_sec):
            "seed_idx": seed_idx}
     if prevs:
         return ctx, prevs, f"✅ SAM found **{len(prevs)}** layers — click the person, pick a character, Run."
-    return ctx, [], "SAM found no layer — RMBG will auto-matte. Pick a character, then Run."
+    return ctx, [], "SAM found no layer — BiRefNet will auto-matte. Pick a character, then Run."
 
 
 @spaces.GPU(duration=90)
@@ -530,7 +527,7 @@ def run_dance(ctx, pick_idx, dset, species, progress=gr.Progress()):
     os.makedirs(frames_dir, exist_ok=True)
 
     progress(0.05, desc="SAM matting")
-    used = "RMBG"
+    used = "BiRefNet"
     if pick_idx is not None and ctx.get("segs") and 0 <= pick_idx < len(ctx["segs"]):
         try:
             if su.track_to_rgba(ctx["sam"], ctx["segs"][pick_idx], ctx["orig"], frames_dir,

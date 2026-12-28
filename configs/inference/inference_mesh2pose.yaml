@@ -8,7 +8,7 @@ runtime:
 weights:
   mesh2pose_ckpt_root: "./checkpoints/mesh2pose"
   triposg_weights_dir: "./checkpoints/TripoSG_temporal"
-  rmbg_weights_dir: "./checkpoints/RMBG-1.4"
+  rmbg_weights_dir: "ZhengPeng7/BiRefNet"  # MIT; auto-downloads, or a local copy
 
 model:
 

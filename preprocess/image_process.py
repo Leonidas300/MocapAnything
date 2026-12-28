@@ -9,7 +9,6 @@ import cv2
 from torchvision import transforms
 import torch
 import torch.nn.functional as F
-import torchvision.transforms.functional as TF
 
 def find_bounding_box(gray_image):
     _, binary_image = cv2.threshold(gray_image, 1, 255, cv2.THRESH_BINARY)
@@ -33,9 +32,7 @@ def load_image(img_path, bg_color=None, rmbg_net=None, padding_ratio=0.1):
         return hist[0] >= min_hist_val and hist[-1] >= min_hist_val
     
     def rmbg(image: torch.Tensor) -> torch.Tensor:
-        image = TF.normalize(image, [0.5,0.5,0.5], [1.0,1.0,1.0]).unsqueeze(0)
-        result=rmbg_net(image)
-        return result[0][0]
+        return rmbg_net(image.unsqueeze(0))
 
     if len(img.shape) == 2:
         num_channels = 1

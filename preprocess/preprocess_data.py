@@ -21,7 +21,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from TripoSG.triposg.models.autoencoders import TripoSGVAEModel
 
 from models.v1.video2mesh.pipeline_triposg import TripoSGPipeline
-from preprocess.briarmbg import BriaRMBG
+from preprocess.birefnet import BiRefNetMatting, DEFAULT_MODEL
 from preprocess.image_process import prepare_image
 
 
@@ -119,7 +119,7 @@ if __name__ == "__main__":
     parser.add_argument("--dataset_root", type=str, default="zoo",
                         help="dataset root containing image/, npz_mesh_normed/, ...")
     parser.add_argument("--triposg_weights_dir", type=str, default="checkpoints/TripoSG")
-    parser.add_argument("--rmbg_weights_dir", type=str, default="checkpoints/RMBG-1.4")
+    parser.add_argument("--rmbg_weights_dir", type=str, default=DEFAULT_MODEL)
     args = parser.parse_args()
 
     image_folder = os.path.join(args.dataset_root, "image")
@@ -143,7 +143,7 @@ if __name__ == "__main__":
         subfolder="vae",
     ).to(device, dtype=dtype)
 
-    rmbg_net = BriaRMBG.from_pretrained(args.rmbg_weights_dir).to(device)
+    rmbg_net = BiRefNetMatting.from_pretrained(args.rmbg_weights_dir).to(device)
     rmbg_net.eval()
 
     print("Loading TripoSG pipeline...")

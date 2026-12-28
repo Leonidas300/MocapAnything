@@ -10,7 +10,7 @@ runtime:
 weights:
   video2pose_ckpt_root: "./checkpoints"
   triposg_weights_dir: "./checkpoints/TripoSG_temporal"
-  rmbg_weights_dir: "./checkpoints/RMBG-1.4"
+  rmbg_weights_dir: "ZhengPeng7/BiRefNet"  # MIT; auto-downloads, or a local copy
   ckpt_name: "video2pos2rot_epoch60.pt"
 
 experiment:

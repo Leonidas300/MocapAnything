@@ -12,7 +12,7 @@ from utils.common import extract_and_compare_image_features_with_rmbg, find_all_
 from utils.visualization import plot_pose_compare_from_npy
 from utils.npy2bvh import convert_npy_to_bvh
 from utils.config_utils import load_yaml_config, instantiate_from_config
-from preprocess.briarmbg import BriaRMBG
+from preprocess.birefnet import BiRefNetMatting
 try:
     from TripoSG.triposg.pipelines.pipeline_triposg import TripoSGPipeline  # 沙盒不用,可选
 except Exception:
@@ -745,7 +745,7 @@ def video2pose2rot(cfg):
     logger.info(f"Using device: {device}")
 
     # === Build preprocessing models ===
-    rmbg_net = BriaRMBG.from_pretrained(
+    rmbg_net = BiRefNetMatting.from_pretrained(
         cfg["weights"]["rmbg_weights_dir"]
     ).to(device).eval()
 

@@ -2,10 +2,10 @@
 """Dance Anything 抠人:SAM2 分割 + 用户勾选图层 + 全片跟踪(transformers 实现)。
 - candidate_layers(frame0): 网格点自动分割 → 候选蒙版(供用户勾选)
 - track_to_rgba(...):用选中蒙版做视频跟踪 → 逐帧 RGBA(原图 RGB + 蒙版 alpha)
-   → 直接喂 MocapAnything(load_image 见 4 通道有效 alpha 会跳过 RMBG,用我们的蒙版)
+   → 直接喂 MocapAnything(load_image 见 4 通道有效 alpha 会跳过 BiRefNet,用我们的蒙版)
 
 权重走 HF transformers 自动下载(facebook/sam2.1-hiera-large),首次运行自动拉;
-可用环境变量 SAM2_MODEL 换模型。任何异常 → 返回空/0,调用方回退 RMBG。
+可用环境变量 SAM2_MODEL 换模型。任何异常 → 返回空/0,调用方回退 BiRefNet。
 
 改用 transformers 的 Sam2/Sam2Video(无需 facebook sam2 git 包,免 CUDA 构建)。"""
 import os
@@ -80,9 +80,9 @@ def _iou(a, b):
 
 def candidate_layers(frame_path, out_dir, topk=8, prior=None):
     """对指定帧网格点自动分割,返回候选:(overlay 预览图路径, 蒙版 bool 数组) 列表。
-    prior: 可选前景先验 bool mask(如 RMBG 输出)——候选按「前景重叠质量」排序
+    prior: 可选前景先验 bool mask(如 BiRefNet 输出)——候选按「前景重叠质量」排序
     (∈前景比例×面积),整体主体排最前、部件其次、背景垫底。
-    失败返回 ([], [])(调用方回退 RMBG)。"""
+    失败返回 ([], [])(调用方回退 BiRefNet)。"""
     if _ensure() is not None:
         return [], []
     import torch
@@ -165,7 +165,7 @@ def track_to_rgba(sam_frames_dir, seed_mask, orig_frames_dir, out_rgba_dir, seed
     """用 seed_mask(第 seed_idx 帧)在 sam_frames_dir(jpg 帧)上跟踪全片
     (从 seed 帧向后 + 向前双向传播;seed 可取视频中段,避开片头标题卡),
     输出逐帧 RGBA(RGB=orig_frames_dir 原图, A=跟踪蒙版)到 out_rgba_dir。
-    返回帧数;失败返回 0(调用方回退 RMBG)。"""
+    返回帧数;失败返回 0(调用方回退 BiRefNet)。"""
     if _ensure() is not None or seed_mask is None:
         return 0
     import torch

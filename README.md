@@ -72,7 +72,7 @@ A reference frame from a matching species guides the per-species skeleton and sc
 Clone the repository, download the weights and demo data, and run the bundled examples—or use your own videos. Dataset preprocessing is not required for inference.
 
 ```bash
-pip install torch torchvision numpy opencv-python pillow matplotlib scipy scikit-image trimesh roma pyyaml tqdm huggingface_hub transformers gradio imageio-ffmpeg
+pip install torch torchvision numpy opencv-python pillow matplotlib scipy scikit-image trimesh roma pyyaml tqdm huggingface_hub transformers timm kornia einops gradio imageio-ffmpeg
 
 # Weights → ./checkpoints/ · Demo data → ./demo/data/
 hf download kehong/MoCapAnythingV2-weights --local-dir ./checkpoints
@@ -85,7 +85,7 @@ python inference/video2pose2rot.py --config demo/configs/demo_zoo.yaml
 python demo/app.py
 ```
 
-> The optional textured 3D mesh render requires a portable [Blender](https://www.blender.org/download/) 4.x/5.x build and `BLENDER_BIN=/path/to/blender`. Without Blender, the pipeline still produces pose `.npy`, BVH, and skeleton videos. The background remover (`briaai/RMBG-1.4`) and DINOv2 download on first use. If PyTorch reports that the NVIDIA driver is too old, install a build compatible with your driver from [pytorch.org](https://pytorch.org/get-started/locally/).
+> The optional textured 3D mesh render requires a portable [Blender](https://www.blender.org/download/) 4.x/5.x build and `BLENDER_BIN=/path/to/blender`. Without Blender, the pipeline still produces pose `.npy`, BVH, and skeleton videos. The background remover (`ZhengPeng7/BiRefNet`) and DINOv2 download on first use. If PyTorch reports that the NVIDIA driver is too old, install a build compatible with your driver from [pytorch.org](https://pytorch.org/get-started/locally/).
 
 For environment setup, dataset layout, training, inference, and troubleshooting, see **[Install & Run](RUN.md)**.
 
@@ -155,9 +155,11 @@ If you build on the V1 baselines, please also cite the corresponding papers: `me
 
 MIT — see [LICENSE](LICENSE). The released V2 weights are MIT as well.
 
-Two things in the pipeline are **not** covered by that grant and follow their own
-terms: `preprocess/briarmbg.py` (RMBG-1.4, © BRIA AI) and the Truebones Zoo
-motion data. See the third-party notice in [LICENSE](LICENSE).
+The Truebones Zoo motion data is **not** covered by that grant and follows its own
+terms. See the third-party notice in [LICENSE](LICENSE).
+
+This fork replaces the non-commercial RMBG-1.4 background remover (BRIA AI) with
+[BiRefNet](https://huggingface.co/ZhengPeng7/BiRefNet) (MIT).
 
 ## Acknowledgements
 

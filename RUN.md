@@ -27,7 +27,7 @@ Clone the repo, grab the weights + demo data from HuggingFace, and you can run t
 git clone https://github.com/phongdaot/MocapAnything.git
 cd MocapAnything
 pip install torch torchvision numpy opencv-python pillow matplotlib scipy scikit-image \
-    trimesh roma pyyaml tqdm huggingface_hub transformers gradio imageio-ffmpeg
+    trimesh roma pyyaml tqdm huggingface_hub transformers timm kornia einops gradio imageio-ffmpeg
 # TripoSG is only needed for the V1 video2mesh baseline; the V2 demo does not require it.
 # (Alternatively `pip install -r requirements.txt` reproduces the exact tested environment.)
 ```
@@ -37,7 +37,7 @@ pip install torch torchvision numpy opencv-python pillow matplotlib scipy scikit
 ```bash
 # Weights → ./checkpoints/   (the end-to-end model)
 hf download kehong/MoCapAnythingV2-weights --local-dir ./checkpoints
-# The background remover (briaai/RMBG-1.4) and DINOv2 (facebook/dinov2-large) auto-download from HuggingFace on first run.
+# The background remover (ZhengPeng7/BiRefNet) and DINOv2 (facebook/dinov2-large) auto-download from HuggingFace on first run.
 
 # Demo data (~160 MB: 15 example videos + mini zoo/obj datasets with 1-frame reference features)
 hf download kehong/MoCapAnythingV2-data-sample --repo-type dataset --local-dir ./demo/data
@@ -89,7 +89,7 @@ The app has two tabs:
 - **🎯 Mocap · Retarget** — pick an example video (or **drag-and-drop your own**), choose a **target species** to retarget onto, and click **Run**. The result shows the pose skeleton and the 3D render together, with the `.npy` predictions available for download. The species dropdown lists every reference under your data directory (up to 73 with the full mini-dataset).
 - **💃 Dance Anything** — drop a dance video **with music**: SAM2 auto-segments it into person layers, you click the dancer, pick a target character, and **Run** — the character performs the dance, re-muxed with the original audio.
 
-> The Dance tab needs **SAM2** (optional): `pip install "sam2 @ git+https://github.com/facebookresearch/sam2.git"`. Weights (`facebook/sam2-hiera-large`) auto-download from HuggingFace on first use. If SAM2 is not installed, the Dance tab falls back to the RMBG background remover; the Mocap tab does not need it.
+> The Dance tab needs **SAM2** (optional): `pip install "sam2 @ git+https://github.com/facebookresearch/sam2.git"`. Weights (`facebook/sam2-hiera-large`) auto-download from HuggingFace on first use. If SAM2 is not installed, the Dance tab falls back to the BiRefNet background remover; the Mocap tab does not need it.
 
 ## Repository Layout
 
@@ -124,7 +124,6 @@ MocapAnything/
 
 4. Download model weights into `./checkpoints/`:
    - `checkpoints/TripoSG_temporal/` — temporal TripoSG weights
-   - `checkpoints/RMBG-1.4/` — background removal network
    - `checkpoints/video2pose/`, `checkpoints/mesh2pose/`, `checkpoints/video2pose2rot/` — stage-specific weights
 
 5. (Optional) Install Blender for final BVH / mesh rendering; point `output.blender_path` in the inference config to the binary.
@@ -337,6 +336,6 @@ reporting numbers.
 ## License
 
 MIT — see [LICENSE](LICENSE). The released V2 weights are MIT as well.
-`preprocess/briarmbg.py` (RMBG-1.4, © BRIA AI) and the Truebones Zoo motion data are not
-covered by that grant and follow their own terms; see the third-party notice in
+The Truebones Zoo motion data is not
+covered by that grant and follows its own terms; see the third-party notice in
 [LICENSE](LICENSE).

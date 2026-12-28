@@ -223,12 +223,12 @@ def extract_and_compare_image_features_with_rmbg(
 ):
     """
     Process all images in `image_folder` according to the same pipeline used in training/saving:
-      - prepare_image (including RMBG, white background, crop, etc.)
+      - prepare_image (including BiRefNet, white background, crop, etc.)
       - feature_extractor_dinov2 + image_encoder_dinov2
       - output features and optionally compare with check_feature_npz
     Args:
       - pipe: TripoSGPipeline instance
-      - rmbg_net: loaded RMBG model
+      - rmbg_net: loaded BiRefNet model
       - device, dtype: inference device and precision
       - check_feature_npz: optional .npz path to compare
     """
@@ -240,7 +240,7 @@ def extract_and_compare_image_features_with_rmbg(
     if not img_files:
         raise ValueError(f"No images found in {image_folder}")
 
-    # 1. Preprocess images using prepare_image + RMBG
+    # 1. Preprocess images using prepare_image + BiRefNet
     img_pil_list = []
     first_err = None
     for image_file in img_files:

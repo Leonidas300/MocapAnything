@@ -15,7 +15,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from models.v1.video2mesh.pipeline_triposg import DiffusionPipeline
 from preprocess.image_process import prepare_image
-from preprocess.briarmbg import BriaRMBG
+from preprocess.birefnet import BiRefNetMatting
 
 """
 0611: Batch process all folders inside selected_nbg, single-frame processing.
@@ -96,8 +96,8 @@ def video2mesh(cfg):
         "crossatt2_slidwindow": crossatt2_slidwindow,
     }
 
-    logger.info("Loading RMBG...")
-    rmbg_net = BriaRMBG.from_pretrained(rmbg_weights_dir).to(device)
+    logger.info("Loading BiRefNet...")
+    rmbg_net = BiRefNetMatting.from_pretrained(rmbg_weights_dir).to(device)
     rmbg_net.eval()
 
     logger.info("Loading TripoSG pipeline...")

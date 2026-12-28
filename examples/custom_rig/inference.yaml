@@ -21,7 +21,7 @@ runtime:
 
 weights:
   video2pose_ckpt_root: "./checkpoints"
-  rmbg_weights_dir: "briaai/RMBG-1.4" # pulled from HF at runtime; use ./checkpoints/RMBG-1.4 if you mirrored it
+  rmbg_weights_dir: "ZhengPeng7/BiRefNet"  # MIT; auto-downloads, or a local copy
   ckpt_name: "video2pos2rot_epoch60.pt"
 
 experiment:

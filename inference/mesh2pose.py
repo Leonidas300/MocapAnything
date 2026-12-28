@@ -7,7 +7,7 @@ from utils.logger import logger
 from utils.common import *
 from utils.config_utils import load_yaml_config, instantiate_from_config
 from preprocess.image_process import prepare_image
-from preprocess.briarmbg import BriaRMBG
+from preprocess.birefnet import BiRefNetMatting
 from TripoSG.triposg.pipelines.pipeline_triposg import TripoSGPipeline
 from utils.common import plot_pose_compare_from_npy, load_surface_from_glb_folder, extract_and_compare_image_features_with_rmbg
 from utils.common import find_all_valid_glb_sequences, find_image_folder
@@ -178,7 +178,7 @@ def mesh2pose(cfg):
     logger.info(f"Using device: {device}")
 
     # === Build preprocessing models ===
-    rmbg_net = BriaRMBG.from_pretrained(cfg["weights"]["rmbg_weights_dir"]).to(device).eval()
+    rmbg_net = BiRefNetMatting.from_pretrained(cfg["weights"]["rmbg_weights_dir"]).to(device).eval()
     pipe = TripoSGPipeline.from_pretrained(cfg["weights"]["triposg_weights_dir"]).to(device, torch.float16)
 
     # === Build prediction model ===

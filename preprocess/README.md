@@ -30,7 +30,7 @@ DATA_ROOT=Truebone_Z-OO ZOO_ROOT=zoo BLENDER=/opt/blender/blender PYTHON=python3
 - **Network access on the first run of stage 7**, which downloads `t5-base` to embed joint names. Point `--t5_model` at a local copy to run offline.
 - **GPU + model checkpoints** for stage 14:
   - `checkpoints/TripoSG/` — TripoSG VAE + DINOv2 pipeline weights
-  - `checkpoints/RMBG-1.4/` — Bria background-removal weights (or let it fall back to `briaai/RMBG-1.4`)
+  - Background remover: `ZhengPeng7/BiRefNet`, auto-downloaded from HuggingFace (`--rmbg_weights_dir` accepts a local copy)
 - **Repository setup** for stage 14: `TripoSG/` and `models/v1/video2mesh/pipeline_triposg.py` importable from the repo root.
 
 Stage 14b needs **neither** — it only uses the DINOv2 half of the pipeline, and loads

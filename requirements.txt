@@ -61,6 +61,7 @@ jaxtyping==0.3.3
 Jinja2==3.1.6
 joblib==1.5.3
 kiwisolver==1.4.9
+kornia
 lazy_loader==0.4
 lxml==6.1.0
 Markdown==3.9
@@ -154,6 +155,7 @@ textstat==0.7.12
 thinc==8.3.10
 threadpoolctl==3.6.0
 tifffile==2025.5.10
+timm
 tokenizers==0.22.1
 tomli==2.4.0
 torch==2.9.0

@@ -26,7 +26,7 @@ try:
 except Exception:  # TripoSG not installed / not on PYTHONPATH
     TripoSGPipeline = None
 
-from preprocess.briarmbg import BriaRMBG
+from preprocess.birefnet import BiRefNetMatting, DEFAULT_MODEL
 from preprocess.image_process import prepare_image
 
 
@@ -100,7 +100,7 @@ if __name__ == "__main__":
     parser.add_argument("--triposg_weights_dir", type=str, default="checkpoints/TripoSG")
     parser.add_argument("--dinov2_model", type=str, default="facebook/dinov2-large",
                         help="fallback image encoder, used when TripoSG is unavailable")
-    parser.add_argument("--rmbg_weights_dir", type=str, default="checkpoints/RMBG-1.4")
+    parser.add_argument("--rmbg_weights_dir", type=str, default=DEFAULT_MODEL)
     args = parser.parse_args()
 
     image_folder = os.path.join(args.dataset_root, "image")
@@ -117,10 +117,8 @@ if __name__ == "__main__":
     device = "cuda"
     dtype = torch.float16
 
-    # The weights repo does not ship RMBG; fall back to the HuggingFace id it lives at.
-    rmbg_src = args.rmbg_weights_dir if os.path.isdir(args.rmbg_weights_dir) else "briaai/RMBG-1.4"
-    print(f"Loading background remover from {rmbg_src}")
-    rmbg_net = BriaRMBG.from_pretrained(rmbg_src).to(device)
+    print(f"Loading background remover from {args.rmbg_weights_dir}")
+    rmbg_net = BiRefNetMatting.from_pretrained(args.rmbg_weights_dir).to(device)
     rmbg_net.eval()
 
     if TripoSGPipeline is not None and os.path.isdir(args.triposg_weights_dir):
